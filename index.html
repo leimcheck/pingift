@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PIN GIFT — Грандиозное Открытие</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;700;900&family=Playfair+Display:ital,wght@1,900&display=swap" rel="stylesheet">
+    <style>
+        /* Основные переменные и сброс стилей */
+        :root {
+            --primary: #00f2ff;
+            --accent: #7000ff;
+            --glass: rgba(255, 255, 255, 0.05);
+            --border: rgba(255, 255, 255, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        body {
+            background: #020024;
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            perspective: 1000px; /* Для 3D эффекта */
+        }
+
+        /* Анимированный фон (Северное сияние) */
+        .aurora {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            background: 
+                radial-gradient(circle at 20% 30%, #001f3f 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, #1a0033 0%, transparent 40%);
+            filter: blur(80px);
+            opacity: 0.6;
+        }
+
+        .aurora-wave {
+            position: absolute;
+            width: 200%; height: 200%;
+            background: conic-gradient(from 180deg at 50% 50%, #00f2ff 0deg, #7000ff 90deg, #00f2ff 180deg);
+            animation: rotate 20s linear infinite;
+            top: -50%; left: -50%;
+            opacity: 0.2;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Слой для снега (Canvas) */
+        canvas#snow {
+            position: fixed;
+            top: 0; left: 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Главная стеклянная карточка */
+        .hero-card {
+            position: relative;
+            z-index: 10;
+            background: var(--glass);
+            backdrop-filter: blur(40px); /* Эффект матового стекла */
+            -webkit-backdrop-filter: blur(40px);
+            border: 1px solid var(--border);
+            border-radius: 40px;
+            padding: 60px 40px;
+            text-align: center;
+            width: 90%;
+            max-width: 1100px;
+            box-shadow: 0 50px 100px rgba(0,0,0,0.8);
+            transform-style: preserve-3d;
+            transition: transform 0.1s ease-out;
+        }
+
+        /* Заголовок */
+        .title-wrap {
+            margin-bottom: 50px;
+        }
+
+        h1 {
+            font-size: clamp(3.5rem, 13vw, 10rem); /* Адаптивный размер */
+            font-weight: 900;
+            line-height: 1;
+            margin: 0;
+            /* Градиентный текст */
+            background: linear-gradient(180deg, #fff 30%, var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 10px 30px rgba(0, 242, 255, 0.4));
+            letter-spacing: -3px;
+        }
+
+        /* Стиль для смайлика, чтобы он был цветным */
+        h1 .emoji {
+            -webkit-text-fill-color: initial;
+            filter: none;
+            display: inline-block;
+            margin-left: 15px;
+        }
+
+        /* Стили для удаленного тега оставлены, но не используются */
+        .brand-tag {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 1.5rem;
+            color: var(--primary);
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            margin-top: 10px;
+            display: block;
+        }
+
+        /* Сетка таймера */
+        .timer-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin-bottom: 60px;
+        }
+
+        /* Отдельные блоки таймера */
+        .timer-box {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+            border-radius: 30px;
+            padding: 25px 15px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .timer-box::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, transparent, rgba(255,255,255,0.05));
+        }
+
+        .num {
+            display: block;
+            font-size: 3.5rem;
+            font-weight: 900;
+            color: #fff;
+            text-shadow: 0 0 20px var(--primary);
+        }
+
+        .label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        /* Кнопка Telegram */
+        .btn-tg {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 25px 60px;
+            background: #fff;
+            color: #000;
+            text-decoration: none;
+            border-radius: 100px;
+            font-weight: 900;
+            font-size: 1.2rem;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            border: 2px solid transparent;
+        }
+
+        .btn-tg:hover {
+            transform: scale(1.1) translateY(-5px);
+            background: transparent;
+            color: #fff;
+            border-color: #fff;
+            box-shadow: 0 20px 50px rgba(0, 242, 255, 0.4);
+        }
+
+        /* Адаптив для мобильных */
+        @media (max-width: 768px) {
+            h1 { letter-spacing: -2px; }
+            .hero-card { padding: 40px 20px; border-radius: 30px; }
+            .timer-container { grid-template-columns: repeat(2, 1fr); }
+            .num { font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="aurora">
+        <div class="aurora-wave"></div>
+    </div>
+
+    <canvas id="snow"></canvas>
+
+    <div class="hero-card" id="card">
+        <div class="title-wrap">
+            <h1>PIN GIFT <span class="emoji">🎁</span></h1>
+        </div>
+
+        <div class="timer-container">
+            <div class="timer-box">
+                <span class="num" id="d">00</span>
+                <span class="label" id="d-label">Дней</span>
+            </div>
+            <div class="timer-box">
+                <span class="num" id="h">00</span>
+                <span class="label" id="h-label">Часов</span>
+            </div>
+            <div class="timer-box">
+                <span class="num" id="m">00</span>
+                <span class="label" id="m-label">Минут</span>
+            </div>
+            <div class="timer-box">
+                <span class="num" id="s">00</span>
+                <span class="label" id="s-label">Секунд</span>
+            </div>
+        </div>
+
+        <a href="https://t.me/pingift" class="btn-tg" target="_blank">
+            ПОДПИСАТЬСЯ НА КАНАЛ
+        </a>
+    </div>
+
+    <script>
+        // --- ФУНКЦИЯ СКЛОНЕНИЯ ЧИСЛИТЕЛЬНЫХ (Дней/Дня/День) ---
+        function declension(scheme, count) {
+            const cases = [2, 0, 1, 1, 1, 2];
+            return scheme[(count % 100 > 4 && count % 100 < 20) ? 2 : cases[(count % 10 < 5) ? count % 10 : 5]];
+        }
+
+        const labels = {
+            d: ['День', 'Дня', 'Дней'],
+            h: ['Час', 'Часа', 'Часов'],
+            m: ['Минута', 'Минуты', 'Минут'],
+            s: ['Секунда', 'Секунды', 'Секунд']
+        };
+
+        // --- ЛОГИКА ТАЙМЕРА С ЗАПОМИНАНИЕМ ДАТЫ ---
+        function getEndDate() {
+            // Используем уникальный ключ для этой версии таймера
+            let target = localStorage.getItem('pingift_final_v4_date');
+            if (!target) {
+                // Если даты нет, ставим +15 дней от текущего момента
+                target = new Date().getTime() + (15 * 24 * 60 * 60 * 1000);
+                localStorage.setItem('pingift_final_v4_date', target);
+            }
+            return parseInt(target);
+        }
+
+        const endDate = getEndDate();
+
+        function update() {
+            const now = new Date().getTime();
+            const diff = endDate - now;
+
+            if (diff <= 0) {
+                // Действие при завершении таймера
+                document.querySelector('.timer-container').innerHTML = "<h2 style='grid-column: 1/-1; font-size: 2rem;'>ОТКРЫТИЕ СОСТОЯЛОСЬ! 🎁</h2>";
+                clearInterval(timerInterval);
+                return;
+            }
+
+            // Расчет времени
+            const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const s = Math.floor((diff % (1000 * 60)) / 1000);
+
+            // Обновление цифр с добавлением ведущего нуля, если нужно
+            document.getElementById('d').innerText = d;
+            document.getElementById('h').innerText = h.toString().padStart(2, '0');
+            document.getElementById('m').innerText = m.toString().padStart(2, '0');
+            document.getElementById('s').innerText = s.toString().padStart(2, '0');
+
+            // Обновление подписей с правильным склонением
+            document.getElementById('d-label').innerText = declension(labels.d, d);
+            document.getElementById('h-label').innerText = declension(labels.h, h);
+            document.getElementById('m-label').innerText = declension(labels.m, m);
+            document.getElementById('s-label').innerText = declension(labels.s, s);
+        }
+
+        const timerInterval = setInterval(update, 1000);
+        update(); // Запуск сразу
+
+        // --- 3D ЭФФЕКТ НАКЛОНА КАРТОЧКИ ПРИ ДВИЖЕНИИ МЫШИ ---
+        const card = document.getElementById('card');
+        // Проверка на поддержку touch-устройств, чтобы не применять там этот эффект
+        if (window.matchMedia("(hover: hover)").matches) {
+            document.addEventListener('mousemove', (e) => {
+                const xAxis = (window.innerWidth / 2 - e.pageX) / 30; // Делитель регулирует силу наклона
+                const yAxis = (window.innerHeight / 2 - e.pageY) / 30;
+                card.style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
+            });
+        }
+
+        // --- ГЕНЕРАЦИЯ СНЕГА НА CANVAS (Оптимизировано) ---
+        const canvas = document.getElementById('snow');
+        const ctx = canvas.getContext('2d');
+        let width, height, snowflakes = [];
+
+        function initSnow() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+            snowflakes = [];
+            const count = window.innerWidth < 768 ? 70 : 150; // Меньше снега на мобильных
+            for (let i = 0; i < count; i++) {
+                snowflakes.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    r: Math.random() * 3 + 1, // Радиус
+                    d: Math.random() * 1 + 0.5 // Плотность/скорость
+                });
+            }
+        }
+
+        function drawSnow() {
+            ctx.clearRect(0, 0, width, height);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+            ctx.beginPath();
+            for (let f of snowflakes) {
+                ctx.moveTo(f.x, f.y);
+                ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2, true);
+            }
+            ctx.fill();
+            moveSnow();
+            requestAnimationFrame(drawSnow); // Используем requestAnimationFrame для плавности
+        }
+
+        function moveSnow() {
+            for (let f of snowflakes) {
+                f.y += f.d; // Движение вниз
+                f.x += Math.sin(f.y / 50) * 0.5; // Легкое покачивание влево-вправо
+                // Если снежинка улетела вниз, возвращаем её наверх
+                if (f.y > height) {
+                    f.y = -10;
+                    f.x = Math.random() * width;
+                }
+            }
+        }
+
+        window.addEventListener('resize', initSnow);
+        initSnow();
+        drawSnow();
+    </script>
+</body>
+</html>
